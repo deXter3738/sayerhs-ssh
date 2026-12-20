@@ -22,7 +22,7 @@ const (
 	resumeText = "Résumé"
 	// resumeURL: paste the link to your résumé here. When it is empty,
 	// "Résumé" still shows, just without a clickable link.
-	resumeURL = ""
+	resumeURL = "https://drive.google.com/file/d/12Ft2nj3CUvBjyttjrJgf8ixg0Y-sMzz7/view"
 
 	clockCity = "Mumbai"
 	clockZone = "Asia/Kolkata"
