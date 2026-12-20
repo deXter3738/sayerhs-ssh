@@ -1,0 +1,4 @@
+# The server's host key is its identity. Keep it, never commit it.
+.ssh/
+dist/
+sayerhs-ssh
