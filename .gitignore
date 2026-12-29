@@ -2,3 +2,4 @@
 .ssh/
 dist/
 sayerhs-ssh
+release/
