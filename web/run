@@ -1,0 +1,51 @@
+#!/bin/sh
+# Shreyas Bhosale's portfolio, in your terminal.
+#
+#   curl -fsSL https://term.sayerhs.com/run | sh
+#
+# It downloads one small program into a temporary folder, checks it, runs it, and
+# deletes it when you quit. Nothing is installed and nothing asks for a password.
+# Source: https://github.com/deXter3738/sayerhs-ssh
+set -eu
+
+BASE="${SAYERHS_BASE:-https://github.com/deXter3738/sayerhs-ssh/releases/latest/download}"
+
+say() { printf '%s\n' "$*" >&2; }
+stop() { say "$*"; say "You can see the same work at https://sayerhs.com"; exit 1; }
+
+# Everything sits in a function, so a download cut short halfway runs nothing.
+main() {
+  case "$(uname -s)" in
+    Darwin) os=darwin ;;
+    Linux) os=linux ;;
+    *) stop "This command is for Mac and Linux. On Windows, use the one on https://term.sayerhs.com" ;;
+  esac
+  case "$(uname -m)" in
+    arm64 | aarch64) arch=arm64 ;;
+    x86_64 | amd64) arch=amd64 ;;
+    *) stop "Sorry, there is no version for this processor ($(uname -m))." ;;
+  esac
+  # the script itself arrives through the pipe, so the keyboard has to come from the terminal
+  if ! (: </dev/tty) 2>/dev/null; then stop "This needs a terminal window you can type in."; fi
+
+  file="sayerhs_${os}_${arch}.gz"
+  dir="$(mktemp -d "${TMPDIR:-/tmp}/sayerhs.XXXXXX")"
+  trap 'rm -rf "$dir"' EXIT
+  trap 'exit 130' INT TERM HUP
+
+  say "Opening Shreyas's portfolio..."
+  curl -fsSL "$BASE/$file" -o "$dir/$file" || stop "The download didn't work. Check your connection and try again."
+  curl -fsSL "$BASE/checksums.txt" -o "$dir/checksums.txt" || stop "The download didn't work. Check your connection and try again."
+
+  want="$(awk -v f="$file" '$2 == f { print $1 }' "$dir/checksums.txt")"
+  if command -v sha256sum >/dev/null 2>&1; then got="$(sha256sum "$dir/$file" | awk '{ print $1 }')"
+  else got="$(shasum -a 256 "$dir/$file" | awk '{ print $1 }')"; fi
+  if [ -z "$want" ] || [ "$want" != "$got" ]; then stop "The download doesn't match its checksum, so it was not run."; fi
+
+  gunzip "$dir/$file"
+  bin="$dir/sayerhs_${os}_${arch}"
+  chmod +x "$bin"
+  "$bin" -local </dev/tty
+}
+
+main "$@"

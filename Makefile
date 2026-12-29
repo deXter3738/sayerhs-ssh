@@ -4,7 +4,7 @@ SSH_PORT ?= 2222
 # Oracle AMD micro and Google e2-micro: amd64. Oracle Ampere (Arm): arm64.
 ARCH ?= amd64
 
-.PHONY: preview run build-linux deploy preview-web deploy-web deploy-caddy
+.PHONY: preview run release build-linux deploy preview-web deploy-web deploy-caddy
 
 # See it in your own terminal, no SSH.
 preview:
@@ -13,6 +13,19 @@ preview:
 # Local SSH server. Connect with: ssh -p 23234 localhost
 run:
 	go run .
+
+# Build the files visitors download, for every system, into release/.
+# GitHub runs this for you when you push a version tag (.github/workflows/release.yml).
+TARGETS = darwin_arm64 darwin_amd64 linux_arm64 linux_amd64 windows_arm64 windows_amd64
+release:
+	rm -rf release && mkdir -p release
+	@set -e; for t in $(TARGETS); do \
+	  os=$${t%_*}; arch=$${t#*_}; out=release/sayerhs_$$t; \
+	  if [ $$os = windows ]; then out=$$out.exe; fi; echo "$$out"; \
+	  CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="-s -w" -o $$out .; \
+	  if [ $$os != windows ]; then gzip -9 $$out; fi; \
+	done
+	cd release && { command -v sha256sum >/dev/null && sha256sum sayerhs_* || shasum -a 256 sayerhs_*; } > checksums.txt
 
 # Build the server for the VM.
 build-linux:
