@@ -18,7 +18,7 @@ It downloads the app to a temporary folder, checks it, runs it and deletes it. N
 | `scene.go` | The pixel-art lake, moon, stars, sun and birds, and the 8-frame animation. |
 | `model.go` | Layout: column, construction lines, rules, rows. |
 | `main.go` | Starts the app. `-local` opens it in this terminal, which is what visitors get. Without it, it runs as an SSH server. |
-| `web/` | The page at term.sayerhs.com and the two scripts, `run` and `run.ps1`. Hosted on Vercel, with `web` as the root directory. |
+| `web/` | Only the two scripts, `run` and `run.ps1`, and `vercel.json`. Hosted on Vercel at term.sayerhs.com, with `web` as the root directory. Every other address there is redirected to sayerhs.com/terminal. |
 | `.github/workflows/release.yml` | Builds the app for every system when a version tag is pushed. |
 | `deploy/` | Only for hosting it over SSH on your own server. Not used by term.sayerhs.com. |
 
@@ -40,11 +40,9 @@ git push origin v1.0.1
 
 GitHub builds it for Mac, Linux and Windows and puts it on Releases. The run commands always use the latest one. To build the files yourself, use `make release`.
 
-## Change the page
+## The web page
 
-`make preview-web` shows `web/` at http://localhost:8080. Vercel deploys it when you merge to `main`.
-
-The copy effect is [distortion-waves](https://libraries.dev/waves) by Jakub Antalik (MIT).
+The page people see in a browser lives on the main site, at [sayerhs.com/terminal](https://sayerhs.com/terminal), in a private repository. term.sayerhs.com only serves `/run` and `/run.ps1`, which the copy-paste commands download, and redirects everything else there. Vercel deploys `web/` when you merge to `main`.
 
 ## How it adapts to each visitor
 

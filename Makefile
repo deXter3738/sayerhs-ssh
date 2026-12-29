@@ -4,7 +4,7 @@ SSH_PORT ?= 2222
 # Oracle AMD micro and Google e2-micro: amd64. Oracle Ampere (Arm): arm64.
 ARCH ?= amd64
 
-.PHONY: preview run release build-linux deploy preview-web deploy-web deploy-caddy
+.PHONY: preview run release build-linux deploy deploy-web deploy-caddy
 
 # See it in your own terminal, no SSH.
 preview:
@@ -36,16 +36,12 @@ deploy: build-linux
 	scp -P $(SSH_PORT) dist/sayerhs-ssh $(VM):/tmp/sayerhs-ssh
 	ssh -p $(SSH_PORT) $(VM) 'sudo install -o sayerhs -g sayerhs -m 755 /tmp/sayerhs-ssh /opt/sayerhs-ssh/sayerhs-ssh && sudo systemctl restart sayerhs-ssh'
 
-# --- The web page at https://term.sayerhs.com (web/) ---
+# --- Only for hosting term.sayerhs.com on your own server (it is on Vercel now) ---
 
-# See the page on your Mac at http://localhost:8080
-preview-web:
-	python3 -m http.server 8080 --directory web
-
-# Upload web/ to the VM. The terminal app is not touched.
+# Upload the two scripts in web/ to the VM. The terminal app is not touched.
 deploy-web:
 	@test -n "$(VM)" || (echo "Set VM, e.g. make deploy-web VM=you@term.sayerhs.com" && exit 1)
-	COPYFILE_DISABLE=1 tar -czf - -C web . | ssh -p $(SSH_PORT) $(VM) 'set -e; rm -rf /tmp/term-web; mkdir /tmp/term-web; tar -xzf - -C /tmp/term-web; test -s /tmp/term-web/index.html; sudo mkdir -p /var/www/term; sudo cp -R /tmp/term-web/. /var/www/term/; sudo chown -R root:root /var/www/term; sudo chmod -R u=rwX,go=rX /var/www/term; rm -rf /tmp/term-web'
+	COPYFILE_DISABLE=1 tar -czf - -C web . | ssh -p $(SSH_PORT) $(VM) 'set -e; rm -rf /tmp/term-web; mkdir /tmp/term-web; tar -xzf - -C /tmp/term-web; test -s /tmp/term-web/run; sudo mkdir -p /var/www/term; sudo cp -R /tmp/term-web/. /var/www/term/; sudo chown -R root:root /var/www/term; sudo chmod -R u=rwX,go=rX /var/www/term; rm -rf /tmp/term-web'
 
 # Upload deploy/Caddyfile. It is checked first, so a mistake never replaces the working one.
 deploy-caddy:

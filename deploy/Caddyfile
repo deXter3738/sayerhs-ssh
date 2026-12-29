@@ -13,11 +13,17 @@ term.sayerhs.com {
 	@fonts path /fonts/*.woff2
 	header @fonts Cache-Control "public, max-age=31536000, immutable"
 
+	# Browsers go to the page on the main site. /run and /run.ps1 are what the command downloads:
+	# they are served from the folder above and must never be redirected.
+	@front path / /index.html
+	redir @front https://sayerhs.com/terminal 302
+
 	file_server
 
-	# Any unknown address shows the landing page.
+	# Any other unknown address goes to the same page. A missing /run or /run.ps1 stays a plain 404,
+	# so nobody's terminal is handed a web page to run.
 	handle_errors 404 {
-		rewrite * /index.html
-		file_server
+		@other not path /run /run.ps1
+		redir @other https://sayerhs.com/terminal 302
 	}
 }
