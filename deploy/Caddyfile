@@ -1,29 +1,22 @@
-# term.sayerhs.com in a browser. SSH visitors use port 22 and never reach Caddy.
+# Only for hosting term.sayerhs.com on your own server (it is on Vercel now).
+# Serves the two scripts the copy-paste commands download. Everything else goes to sayerhs.com/terminal.
 # Caddy gets and renews the HTTPS certificate by itself (needs ports 80 and 443 open).
 term.sayerhs.com {
 	root * /var/www/term
-	encode zstd gzip
 
 	header {
-		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Content-Type "text/plain; charset=utf-8"
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
 		Cache-Control "no-cache"
 	}
-	@fonts path /fonts/*.woff2
-	header @fonts Cache-Control "public, max-age=31536000, immutable"
 
-	# Browsers go to the page on the main site. /run and /run.ps1 are what the command downloads:
-	# they are served from the folder above and must never be redirected.
-	@front path / /index.html
-	redir @front https://sayerhs.com/terminal 302
+	@scripts path /run /run.ps1
+	handle @scripts {
+		file_server
+	}
 
-	file_server
-
-	# Any other unknown address goes to the same page. A missing /run or /run.ps1 stays a plain 404,
-	# so nobody's terminal is handed a web page to run.
-	handle_errors 404 {
-		@other not path /run /run.ps1
-		redir @other https://sayerhs.com/terminal 302
+	handle {
+		redir https://sayerhs.com/terminal 302
 	}
 }
