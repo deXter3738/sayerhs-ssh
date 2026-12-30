@@ -3,3 +3,5 @@
 dist/
 sayerhs-ssh
 release/
+.vercel
+.env*

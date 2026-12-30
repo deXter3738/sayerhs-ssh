@@ -40,9 +40,9 @@ git push origin v1.0.1
 
 GitHub builds it for Mac, Linux and Windows and puts it on Releases. The run commands always use the latest one. To build the files yourself, use `make release`.
 
-## The web page
+## Where the commands come from
 
-The page people see in a browser lives on the main site, at [sayerhs.com/terminal](https://sayerhs.com/terminal), in a private repository. term.sayerhs.com only serves `/run` and `/run.ps1`, which the copy-paste commands download, and redirects everything else there. Vercel deploys `web/` when you merge to `main`.
+term.sayerhs.com only serves `/run` and `/run.ps1` from `web/`, and sends every other address to [sayerhs.com/terminal](https://sayerhs.com/terminal). Vercel deploys `web/` when you merge to `main`.
 
 ## How it adapts to each visitor
 
